@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Morrison Code Academy — Диагностика: Английский · Программирование · ИИ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Geologica:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .btn-skip-audio {
+      display: block;
+      margin: 0 auto 8px;
+      background: none;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 100px;
+      padding: 8px 20px;
+      font-size: 12px;
+      color: #94a3b8;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all .2s;
+    }
+    .btn-skip-audio:hover { border-color: #64748b; color: #374151; }
+
+    .eng-feedback {
+      font-size: 13px;
+      margin-top: 10px;
+      min-height: 18px;
+      font-weight: 500;
+    }
+    .eng-feedback.correct { color: #16a34a; }
+    .eng-feedback.wrong   { color: #dc2626; }
+
+    .opt.correct { border-color: #16a34a !important; background: #f0fdf4 !important; }
+    .opt.wrong   { border-color: #dc2626 !important; background: #fef2f2 !important; }
+
+    .eng-reading-text {
+      background: var(--white);
+      border: 1.5px solid var(--gray2);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      font-size: 15px;
+      line-height: 1.8;
+      color: var(--text);
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .eng-img-placeholder {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .eng-video-wrap {
+      position: relative;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+      border-radius: var(--radius);
+      margin-bottom: 1.5rem;
+    }
+    .eng-video-wrap iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+
+<section class="hero" id="hero">
+  <div class="hero-glow"></div>
+  <img src="img/logo.jpg" alt="Morrison Academy" class="hero-logo">
+  <div class="badge"><span></span> Бесплатная диагностика за 5 минут</div>
+  <h1>Английский и ИИ:<br>какой уровень у <em>вашего</em><br>ребёнка?</h1>
+  <p class="hero-sub">Пройдите короткий тест — и мы пришлём персональную диагностику уровня английского и знакомства с ИИ-инструментами</p>
+  <button class="btn-start" onclick="startQuiz()">Пройти тест →</button>
+</section>
+
+<div class="quiz-wrap" id="quizWrap">
+
+  <div class="quiz-header">
+    <img src="img/logo.jpg" alt="Morrison Academy" class="quiz-logo-img">
+    <div class="quiz-progress-wrap">
+      <div class="quiz-progress-track">
+        <div class="quiz-progress-fill" id="progressFill"></div>
+      </div>
+      <div class="quiz-step-label" id="stepLabel">1 из 29</div>
+    </div>
+    <div style="width:80px;"></div>
+  </div>
+
+  <div class="quiz-body">
+
+    
+    <div class="quiz-slide active" id="slide-1">
+      <div class="quiz-q-num">О тебе · 1 из 3</div>
+      <div class="quiz-q">Как тебя зовут?</div>
+      <div class="quiz-q-sub">Чтобы диагностика была персональной</div>
+      <input class="input-field" id="childName" type="text" placeholder="Например, Аян"
+        oninput="document.getElementById('next1').disabled = !this.value.trim()" />
+      <div class="nav-row">
+        <button class="btn-next" id="next1" onclick="goNext(1)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-2">
+      <div class="quiz-q-num">О тебе · 2 из 3</div>
+      <div class="quiz-q">Сколько тебе лет?</div>
+      <div class="range-wrap">
+        <div class="range-display" id="ageDisplay">10 лет</div>
+        <input type="range" min="6" max="18" value="10" id="ageRange"
+          oninput="document.getElementById('ageDisplay').textContent=this.value+' лет'" />
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(2)">← Назад</button>
+        <button class="btn-next" onclick="goNext(2)">Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-3">
+      <div class="quiz-q-num">О тебе · 3 из 3</div>
+      <div class="quiz-q">В каком классе ты учишься?</div>
+      <div class="quiz-q-sub">Необязательно — помогает учесть нагрузку</div>
+      <input class="input-field" id="childClass" type="text" placeholder="Например, 5 класс" />
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(3)">← Назад</button>
+        <button class="btn-next" onclick="goNext(3)">Далее →</button>
+      </div>
+    </div>
+
+    
+    <div class="quiz-slide" id="slide-7">
+      <div class="quiz-q-num">Английский язык · 1 из 22</div>
+      <div class="quiz-q">Ты учил английский раньше?</div>
+      <div class="options-grid" id="opts-eng-1">
+        <button class="opt" onclick="selectOpt(this,'opts-eng-1');autoNext(7)">
+          <div class="opt-text"><strong>Да</strong></div>
+        </button>
+        <button class="opt" onclick="selectOpt(this,'opts-eng-1');autoNext(7)">
+          <div class="opt-text"><strong>Нет</strong></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(7)">← Назад</button>
+        <button class="btn-next" id="next7" onclick="goNext(7)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-8">
+      <div class="quiz-q-num">Английский язык · 2 из 22</div>
+      <div class="quiz-q">Choose the correct word to complete the sentence:</div>
+      <div class="quiz-q-sub">«This is my ___»</div>
+      <div class="options-grid eng-grid" id="opts-eng-2">
+        <button class="opt" onclick="answerEng(this, 8, false)"><div class="opt-text"><strong>run</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 8, true)"><div class="opt-text"><strong>family</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 8, false)"><div class="opt-text"><strong>happy</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 8, false)"><div class="opt-text"><strong>they</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-8"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(8)">← Назад</button>
+        <button class="btn-next" id="next8" onclick="goNext(8)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-9">
+      <div class="quiz-q-num">Английский язык · 3 из 22</div>
+      <div class="quiz-q">What is it?</div>
+      <div class="eng-img-placeholder"><img src="./img/tshirt.png" alt="" height="300px"></div>
+      <div class="options-grid eng-grid" id="opts-eng-3">
+        <button class="opt" onclick="answerEng(this, 9, false)"><div class="opt-text"><strong>Tree</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 9, true)"><div class="opt-text"><strong>T-shirt</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 9, false)"><div class="opt-text"><strong>Dress</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 9, false)"><div class="opt-text"><strong>Dog</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-9"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(9)">← Назад</button>
+        <button class="btn-next" id="next9" onclick="goNext(9)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-10">
+      <div class="quiz-q-num">Английский язык · 4 из 22</div>
+      <div class="quiz-q">Дополни предложение: Elephant is ____</div>
+      <div class="options-grid eng-grid" id="opts-eng-4">
+        <button class="opt" onclick="answerEng(this, 10, false)"><div class="opt-text"><strong>Small</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 10, false)"><div class="opt-text"><strong>Table</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 10, true)"><div class="opt-text"><strong>Big</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 10, false)"><div class="opt-text"><strong>Orange</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-10"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(10)">← Назад</button>
+        <button class="btn-next" id="next10" onclick="goNext(10)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-11">
+      <div class="quiz-q-num">Английский язык · 5 из 22</div>
+      <div class="quiz-q">What is it?</div>
+      <div class="eng-img-placeholder"><img src="./img/apple.png" alt="" height="300px"></div>
+      <div class="options-grid eng-grid" id="opts-eng-5">
+        <button class="opt" onclick="answerEng(this, 11, false)"><div class="opt-text"><strong>table</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 11, false)"><div class="opt-text"><strong>banana</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 11, true)"><div class="opt-text"><strong>apple</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 11, false)"><div class="opt-text"><strong>good</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-11"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(11)">← Назад</button>
+        <button class="btn-next" id="next11" onclick="goNext(11)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-12">
+      <div class="quiz-q-num">Английский язык · 6 из 22</div>
+      <div class="quiz-q">How old are you?</div>
+      <div class="quiz-q-sub">Выбери правильный ответ</div>
+      <div class="options-grid eng-grid" id="opts-eng-6">
+        <button class="opt" onclick="answerEng(this, 12, false)"><div class="opt-text"><strong>I am a student</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 12, false)"><div class="opt-text"><strong>No, I don't</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 12, false)"><div class="opt-text"><strong>Yes, I can</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 12, true)"><div class="opt-text"><strong>I'm 7 years old</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-12"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(12)">← Назад</button>
+        <button class="btn-next" id="next12" onclick="goNext(12)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-13">
+      <div class="quiz-q-num">Английский язык · 7 из 22</div>
+      <div class="quiz-q">Ответь на вопрос: What is your favourite animal?</div>
+      <div class="quiz-q-sub">Устный ответ — нажми запись и говори</div>
+      <div class="audio-block">
+        <button class="btn-record" id="btn-record-13" onclick="startRecording(13)">
+          <span class="rec-icon">🎙️</span> Начать запись
+        </button>
+        <div class="rec-status" id="rec-status-13"></div>
+        <div class="rec-waveform" id="rec-waveform-13">
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        </div>
+        <div class="oral-feedback" id="oral-feedback-13"></div>
+      </div>
+      <input type="hidden" id="eng-oral-1" />
+      <div style="text-align:center;margin-bottom:8px;">
+        <button class="btn-skip-audio" onclick="skipAudio(13, 'eng-oral-1')">🚫 Не могу записать аудио</button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(13)">← Назад</button>
+        <button class="btn-next" id="next13" onclick="goNext(13)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-14">
+      <div class="quiz-q-num">Английский язык · 8 из 22</div>
+      <div class="quiz-q">Ответь на вопрос: Where are you from?</div>
+      <div class="quiz-q-sub">Устный ответ — нажми запись и говори</div>
+      <div class="audio-block">
+        <button class="btn-record" id="btn-record-14" onclick="startRecording(14)">
+          <span class="rec-icon">🎙️</span> Начать запись
+        </button>
+        <div class="rec-status" id="rec-status-14"></div>
+        <div class="rec-waveform" id="rec-waveform-14">
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        </div>
+        <div class="oral-feedback" id="oral-feedback-14"></div>
+      </div>
+      <input type="hidden" id="eng-oral-2" />
+      <div style="text-align:center;margin-bottom:8px;">
+        <button class="btn-skip-audio" onclick="skipAudio(14, 'eng-oral-2')">🚫 Не могу записать аудио</button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(14)">← Назад</button>
+        <button class="btn-next" id="next14" onclick="goNext(14)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-15">
+      <div class="quiz-q-num">Английский язык · 9 из 22</div>
+      <div class="quiz-q">How are you?</div>
+      <div class="quiz-q-sub">Устный ответ — нажми запись и говори</div>
+      <div class="audio-block">
+        <button class="btn-record" id="btn-record-15" onclick="startRecording(15)">
+          <span class="rec-icon">🎙️</span> Начать запись
+        </button>
+        <div class="rec-status" id="rec-status-15"></div>
+        <div class="rec-waveform" id="rec-waveform-15">
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        </div>
+        <div class="oral-feedback" id="oral-feedback-15"></div>
+      </div>
+      <input type="hidden" id="eng-oral-3" />
+      <div style="text-align:center;margin-bottom:8px;">
+        <button class="btn-skip-audio" onclick="skipAudio(15, 'eng-oral-3')">🚫 Не могу записать аудио</button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(15)">← Назад</button>
+        <button class="btn-next" id="next15" onclick="goNext(15)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-16">
+      <div class="quiz-q-num">Английский язык · 10 из 22</div>
+      <div class="quiz-q">Выбери правильный вариант</div>
+      <div class="options-grid eng-grid" id="opts-eng-10">
+        <button class="opt" onclick="answerEng(this, 16, false)"><div class="opt-text"><strong>She have got a dog</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 16, false)"><div class="opt-text"><strong>She does got a dog</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 16, false)"><div class="opt-text"><strong>She will got a dog</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 16, true)"><div class="opt-text"><strong>She has got a dog</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-16"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(16)">← Назад</button>
+        <button class="btn-next" id="next16" onclick="goNext(16)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-17">
+      <div class="quiz-q-num">Английский язык · 11 из 22</div>
+      <div class="quiz-q">Дополни предложение: She _____ to school every day</div>
+      <div class="options-grid eng-grid" id="opts-eng-11">
+        <button class="opt" onclick="answerEng(this, 17, true)"><div class="opt-text"><strong>goes</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 17, false)"><div class="opt-text"><strong>table</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 17, false)"><div class="opt-text"><strong>fly</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 17, false)"><div class="opt-text"><strong>going</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-17"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(17)">← Назад</button>
+        <button class="btn-next" id="next17" onclick="goNext(17)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-18">
+      <div class="quiz-q-num">Английский язык · 12 из 22</div>
+      <div class="quiz-q">Выбери правильный вариант</div>
+      <div class="options-grid eng-grid" id="opts-eng-12">
+        <button class="opt" onclick="answerEng(this, 18, false)"><div class="opt-text"><strong>I can bike a ride</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 18, false)"><div class="opt-text"><strong>Can ride I bike a</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 18, false)"><div class="opt-text"><strong>I ride can a bike</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 18, true)"><div class="opt-text"><strong>I can ride a bike</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-18"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(18)">← Назад</button>
+        <button class="btn-next" id="next18" onclick="goNext(18)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-19">
+      <div class="quiz-q-num">Английский язык · 13 из 22</div>
+      <div class="quiz-q">Дополни предложение: They ___ smart</div>
+      <div class="options-grid eng-grid" id="opts-eng-13">
+        <button class="opt" onclick="answerEng(this, 19, false)"><div class="opt-text"><strong>is</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 19, true)"><div class="opt-text"><strong>are</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 19, false)"><div class="opt-text"><strong>will</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 19, false)"><div class="opt-text"><strong>does</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-19"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(19)">← Назад</button>
+        <button class="btn-next" id="next19" onclick="goNext(19)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-20">
+      <div class="quiz-q-num">Английский язык · 14 из 22</div>
+      <div class="quiz-q">Дополни предложение: My brother is ____ now</div>
+      <div class="options-grid eng-grid" id="opts-eng-14">
+        <button class="opt" onclick="answerEng(this, 20, false)"><div class="opt-text"><strong>read</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 20, true)"><div class="opt-text"><strong>reading</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 20, false)"><div class="opt-text"><strong>reads</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 20, false)"><div class="opt-text"><strong>to read</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-20"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(20)">← Назад</button>
+        <button class="btn-next" id="next20" onclick="goNext(20)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-21">
+      <div class="quiz-q-num">Английский язык · 15 из 22</div>
+      <div class="quiz-q">Выбери правильный порядок слов</div>
+      <div class="options-grid eng-grid" id="opts-eng-15">
+        <button class="opt" onclick="answerEng(this, 21, false)"><div class="opt-text"><strong>I at home was</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 21, true)"><div class="opt-text"><strong>I was at home</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 21, false)"><div class="opt-text"><strong>I were at home</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 21, false)"><div class="opt-text"><strong>I home at were</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-21"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(21)">← Назад</button>
+        <button class="btn-next" id="next21" onclick="goNext(21)" disabled>Далее →</button>
+      </div>
+    </div>
+
+        <div class="quiz-slide" id="slide-22">
+      <div class="quiz-q-num">Английский язык · 16 из 18</div>
+      <div class="quiz-q">Посмотри видео и ответь на вопросы</div>
+      <div class="eng-video-wrap">
+        <iframe
+          src="https://www.youtube.com/embed/yHIpT0KzQ0I"
+          title="English video"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+      </div>
+      <div class="quiz-q" style="margin-top:18px;">What's the girl's name?</div>
+      <div class="options-grid eng-grid" id="opts-22-1">
+        <button class="opt" onclick="answerEngMulti(this, '22_1', false, 22, 3)"><div class="opt-text"><strong>Tom</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '22_1', true, 22, 3)"><div class="opt-text"><strong>Rosy</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '22_1', false, 22, 3)"><div class="opt-text"><strong>Suzy</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '22_1', false, 22, 3)"><div class="opt-text"><strong>Billy</strong></div></button>
+      </div>
+      <div class="quiz-q" style="margin-top:18px;">What colour are Tim's eyes?</div>
+      <div class="options-grid eng-grid" id="opts-22-2">
+        <button class="opt" onclick="answerEngMulti(this, '22_2', true, 22, 3)"><div class="opt-text"><strong>Green</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '22_2', false, 22, 3)"><div class="opt-text"><strong>Two</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '22_2', false, 22, 3)"><div class="opt-text"><strong>Brown</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '22_2', false, 22, 3)"><div class="opt-text"><strong>Nose</strong></div></button>
+      </div>
+      <div class="quiz-q" style="margin-top:18px;">How old is Billy?</div>
+      <div class="options-grid eng-grid" id="opts-22-3">
+        <button class="opt" onclick="answerEngMulti(this, '22_3', false, 22, 3)"><div class="opt-text"><strong>Five</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '22_3', false, 22, 3)"><div class="opt-text"><strong>Brother</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '22_3', true, 22, 3)"><div class="opt-text"><strong>Two</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '22_3', false, 22, 3)"><div class="opt-text"><strong>Sister</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-22"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(22)">← Назад</button>
+        <button class="btn-next" id="next22" onclick="goNext(22)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-26">
+      <div class="quiz-q-num">Английский язык · 17 из 18</div>
+      <div class="eng-reading-text">Anna goes to the park with her little dog. They like to play together. Anna throws a red ball, and her dog runs fast to catch it. They laugh and have fun in the sun.</div>
+      <div class="quiz-q" style="margin-top:18px;">Where do Anna and her dog play?</div>
+      <div class="options-grid eng-grid" id="opts-26-1">
+        <button class="opt" onclick="answerEngMulti(this, '26_1', false, 26, 3)"><div class="opt-text"><strong>At home</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '26_1', false, 26, 3)"><div class="opt-text"><strong>In a shop</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '26_1', true, 26, 3)"><div class="opt-text"><strong>In the park</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '26_1', false, 26, 3)"><div class="opt-text"><strong>At school</strong></div></button>
+      </div>
+      <div class="quiz-q" style="margin-top:18px;">Anna has got a _____</div>
+      <div class="options-grid eng-grid" id="opts-26-2">
+        <button class="opt" onclick="answerEngMulti(this, '26_2', false, 26, 3)"><div class="opt-text"><strong>Cat</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '26_2', false, 26, 3)"><div class="opt-text"><strong>Cow</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '26_2', true, 26, 3)"><div class="opt-text"><strong>Dog</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '26_2', false, 26, 3)"><div class="opt-text"><strong>Apple</strong></div></button>
+      </div>
+      <div class="quiz-q" style="margin-top:18px;">What does Anna's dog like to do?</div>
+      <div class="options-grid eng-grid" id="opts-26-3">
+        <button class="opt" onclick="answerEngMulti(this, '26_3', true, 26, 3)"><div class="opt-text"><strong>Run and catch a ball</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '26_3', false, 26, 3)"><div class="opt-text"><strong>Read a book</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '26_3', false, 26, 3)"><div class="opt-text"><strong>Watch TV</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '26_3', false, 26, 3)"><div class="opt-text"><strong>Go shopping</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-26"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(26)">← Назад</button>
+        <button class="btn-next" id="next26" onclick="goNext(26)" disabled>Далее →</button>
+      </div>
+    </div>
+
+<div class="quiz-slide" id="slide-38">
+      <div class="quiz-q-num">Английский язык · 1 из 31</div>
+      <div class="quiz-q">Дополни предложение: The shower is in the __________.</div>
+      <div class="options-grid eng-grid" id="opts-teen-38">
+        <button class="opt" onclick="answerEng(this, 38, false)"><div class="opt-text"><strong>bedroom</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 38, true)"><div class="opt-text"><strong>bathroom</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 38, false)"><div class="opt-text"><strong>kitchen</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 38, false)"><div class="opt-text"><strong>garden</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-38"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(38)">← Назад</button>
+        <button class="btn-next" id="next38" onclick="goNext(38)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-39">
+      <div class="quiz-q-num">Английский язык · 2 из 31</div>
+      <div class="quiz-q">Дополни предложение: The weather was so ___ that we couldn’t go outside.</div>
+      <div class="options-grid eng-grid" id="opts-teen-39">
+        <button class="opt" onclick="answerEng(this, 39, false)"><div class="opt-text"><strong>nice</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 39, false)"><div class="opt-text"><strong>comfortable</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 39, true)"><div class="opt-text"><strong>cold</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 39, false)"><div class="opt-text"><strong>difficult</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-39"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(39)">← Назад</button>
+        <button class="btn-next" id="next39" onclick="goNext(39)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-40">
+      <div class="quiz-q-num">Английский язык · 3 из 31</div>
+      <div class="quiz-q">Дополни предложение: See you __________ seven o’clock.</div>
+      <div class="options-grid eng-grid" id="opts-teen-40">
+        <button class="opt" onclick="answerEng(this, 40, true)"><div class="opt-text"><strong>at</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 40, false)"><div class="opt-text"><strong>on</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 40, false)"><div class="opt-text"><strong>in</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 40, false)"><div class="opt-text"><strong>for</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-40"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(40)">← Назад</button>
+        <button class="btn-next" id="next40" onclick="goNext(40)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-41">
+      <div class="quiz-q-num">Английский язык · 4 из 31</div>
+      <div class="quiz-q">Ответь на вопрос: What time did you have dinner yesterday?</div>
+      <div class="options-grid eng-grid" id="opts-teen-41">
+        <button class="opt" onclick="answerEng(this, 41, false)"><div class="opt-text"><strong>At home</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 41, false)"><div class="opt-text"><strong>Yes, I had</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 41, true)"><div class="opt-text"><strong>At 7 o'clock</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 41, false)"><div class="opt-text"><strong>I had breakfast</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-41"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(41)">← Назад</button>
+        <button class="btn-next" id="next41" onclick="goNext(41)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-42">
+      <div class="quiz-q-num">Английский язык · 5 из 31</div>
+      <div class="quiz-q">Дополни предложение: __________ is the day after Monday.</div>
+      <div class="options-grid eng-grid" id="opts-teen-42">
+        <button class="opt" onclick="answerEng(this, 42, true)"><div class="opt-text"><strong>Tuesday</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 42, false)"><div class="opt-text"><strong>Thursday</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 42, false)"><div class="opt-text"><strong>Sunday</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 42, false)"><div class="opt-text"><strong>Wednesday</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-42"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(42)">← Назад</button>
+        <button class="btn-next" id="next42" onclick="goNext(42)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-43">
+      <div class="quiz-q-num">Английский язык · 6 из 31</div>
+      <div class="quiz-q">Дополни предложение: A plane is __________ than a boat.</div>
+      <div class="options-grid eng-grid" id="opts-teen-43">
+        <button class="opt" onclick="answerEng(this, 43, false)"><div class="opt-text"><strong>smaller</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 43, true)"><div class="opt-text"><strong>bigger</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 43, false)"><div class="opt-text"><strong>more big</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 43, false)"><div class="opt-text"><strong>more small</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-43"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(43)">← Назад</button>
+        <button class="btn-next" id="next43" onclick="goNext(43)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-44">
+      <div class="quiz-q-num">Английский язык · 7 из 31</div>
+      <div class="quiz-q">Выбери правильный вариант:</div>
+      <div class="options-grid eng-grid" id="opts-teen-44">
+        <button class="opt" onclick="answerEng(this, 44, false)"><div class="opt-text"><strong>sharp is the opposite of big</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 44, false)"><div class="opt-text"><strong>boring is the opposite of friendly</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 44, false)"><div class="opt-text"><strong>beautiful is the opposite of lively</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 44, true)"><div class="opt-text"><strong>modern is the opposite of old</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-44"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(44)">← Назад</button>
+        <button class="btn-next" id="next44" onclick="goNext(44)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-45">
+      <div class="quiz-q-num">Английский язык · 8 из 31</div>
+      <div class="quiz-q">Дополни предложение: My brother studies all the time. He is very __________.</div>
+      <div class="options-grid eng-grid" id="opts-teen-45">
+        <button class="opt" onclick="answerEng(this, 45, false)"><div class="opt-text"><strong>lazy</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 45, false)"><div class="opt-text"><strong>old</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 45, true)"><div class="opt-text"><strong>hard-working</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 45, false)"><div class="opt-text"><strong>difficult</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-45"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(45)">← Назад</button>
+        <button class="btn-next" id="next45" onclick="goNext(45)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-46">
+      <div class="quiz-q-num">Английский язык · 9 из 31</div>
+      <div class="quiz-q">Дополни предложение: The opposite of tall is __________.</div>
+      <div class="options-grid eng-grid" id="opts-teen-46">
+        <button class="opt" onclick="answerEng(this, 46, false)"><div class="opt-text"><strong>small</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 46, true)"><div class="opt-text"><strong>short</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 46, false)"><div class="opt-text"><strong>big</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 46, false)"><div class="opt-text"><strong>narrow</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-46"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(46)">← Назад</button>
+        <button class="btn-next" id="next46" onclick="goNext(46)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-47">
+      <div class="quiz-q-num">Английский язык · 10 из 31</div>
+      <div class="quiz-q">Ответь на вопрос: What is your favourite school subject? Why?</div>
+      <div class="quiz-q-sub">Устный ответ — нажми запись и говори</div>
+      <div class="audio-block">
+        <button class="btn-record" id="btn-record-47" onclick="startRecording(47)">
+          <span class="rec-icon">🎙️</span> Начать запись
+        </button>
+        <div class="rec-status" id="rec-status-47"></div>
+        <div class="rec-waveform" id="rec-waveform-47">
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        </div>
+        <div class="oral-feedback" id="oral-feedback-47"></div>
+      </div>
+      <input type="hidden" id="eng-oral-4" />
+      <div style="text-align:center;margin-bottom:8px;">
+        <button class="btn-skip-audio" onclick="skipAudio(47, 'eng-oral-4')">🚫 Не могу записать аудио</button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(47)">← Назад</button>
+        <button class="btn-next" id="next47" onclick="goNext(47)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-48">
+      <div class="quiz-q-num">Английский язык · 11 из 31</div>
+      <div class="quiz-q">Ответь на вопрос: What time do you get up?</div>
+      <div class="quiz-q-sub">Устный ответ — нажми запись и говори</div>
+      <div class="audio-block">
+        <button class="btn-record" id="btn-record-48" onclick="startRecording(48)">
+          <span class="rec-icon">🎙️</span> Начать запись
+        </button>
+        <div class="rec-status" id="rec-status-48"></div>
+        <div class="rec-waveform" id="rec-waveform-48">
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        </div>
+        <div class="oral-feedback" id="oral-feedback-48"></div>
+      </div>
+      <input type="hidden" id="eng-oral-5" />
+      <div style="text-align:center;margin-bottom:8px;">
+        <button class="btn-skip-audio" onclick="skipAudio(48, 'eng-oral-5')">🚫 Не могу записать аудио</button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(48)">← Назад</button>
+        <button class="btn-next" id="next48" onclick="goNext(48)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-49">
+      <div class="quiz-q-num">Английский язык · 12 из 31</div>
+      <div class="quiz-q">Ответь на вопрос: What are your hobbies?</div>
+      <div class="quiz-q-sub">Устный ответ — нажми запись и говори</div>
+      <div class="audio-block">
+        <button class="btn-record" id="btn-record-49" onclick="startRecording(49)">
+          <span class="rec-icon">🎙️</span> Начать запись
+        </button>
+        <div class="rec-status" id="rec-status-49"></div>
+        <div class="rec-waveform" id="rec-waveform-49">
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        </div>
+        <div class="oral-feedback" id="oral-feedback-49"></div>
+      </div>
+      <input type="hidden" id="eng-oral-6" />
+      <div style="text-align:center;margin-bottom:8px;">
+        <button class="btn-skip-audio" onclick="skipAudio(49, 'eng-oral-6')">🚫 Не могу записать аудио</button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(49)">← Назад</button>
+        <button class="btn-next" id="next49" onclick="goNext(49)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-50">
+      <div class="quiz-q-num">Английский язык · 13 из 31</div>
+      <div class="quiz-q">Выбери правильный вариант: My uncle __________ a doctor.</div>
+      <div class="options-grid eng-grid" id="opts-teen-50">
+        <button class="opt" onclick="answerEng(this, 50, false)"><div class="opt-text"><strong>am</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 50, false)"><div class="opt-text"><strong>are</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 50, false)"><div class="opt-text"><strong>be</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 50, true)"><div class="opt-text"><strong>is</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-50"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(50)">← Назад</button>
+        <button class="btn-next" id="next50" onclick="goNext(50)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-51">
+      <div class="quiz-q-num">Английский язык · 14 из 31</div>
+      <div class="quiz-q">Дополни предложение: She _____ to school every day.</div>
+      <div class="options-grid eng-grid" id="opts-teen-51">
+        <button class="opt" onclick="answerEng(this, 51, true)"><div class="opt-text"><strong>goes</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 51, false)"><div class="opt-text"><strong>went</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 51, false)"><div class="opt-text"><strong>goed</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 51, false)"><div class="opt-text"><strong>going</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-51"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(51)">← Назад</button>
+        <button class="btn-next" id="next51" onclick="goNext(51)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-52">
+      <div class="quiz-q-num">Английский язык · 15 из 31</div>
+      <div class="quiz-q">Выбери правильный вариант:</div>
+      <div class="options-grid eng-grid" id="opts-teen-52">
+        <button class="opt" onclick="answerEng(this, 52, false)"><div class="opt-text"><strong>I can bike a ride</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 52, false)"><div class="opt-text"><strong>Can ride I bike a</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 52, false)"><div class="opt-text"><strong>I ride can a bike</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 52, true)"><div class="opt-text"><strong>I can ride a bike</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-52"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(52)">← Назад</button>
+        <button class="btn-next" id="next52" onclick="goNext(52)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-53">
+      <div class="quiz-q-num">Английский язык · 16 из 31</div>
+      <div class="quiz-q">Выбери правильный вариант:</div>
+      <div class="options-grid eng-grid" id="opts-teen-53">
+        <button class="opt" onclick="answerEng(this, 53, true)"><div class="opt-text"><strong>I like swimming in the sea.</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 53, false)"><div class="opt-text"><strong>I like swimmed in the sea.</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 53, false)"><div class="opt-text"><strong>I like fly in the sea.</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 53, false)"><div class="opt-text"><strong>I like in the sea to swim.</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-53"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(53)">← Назад</button>
+        <button class="btn-next" id="next53" onclick="goNext(53)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-54">
+      <div class="quiz-q-num">Английский язык · 17 из 31</div>
+      <div class="quiz-q">Выбери правильный ответ: Do you like tennis?</div>
+      <div class="options-grid eng-grid" id="opts-teen-54">
+        <button class="opt" onclick="answerEng(this, 54, false)"><div class="opt-text"><strong>Yes, I have</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 54, true)"><div class="opt-text"><strong>Yes, I do</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 54, false)"><div class="opt-text"><strong>No, they doesn't</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 54, false)"><div class="opt-text"><strong>Yes, I don't</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-54"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(54)">← Назад</button>
+        <button class="btn-next" id="next54" onclick="goNext(54)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-55">
+      <div class="quiz-q-num">Английский язык · 18 из 31</div>
+      <div class="quiz-q">Дополни предложение: My brother is ____ now.</div>
+      <div class="options-grid eng-grid" id="opts-teen-55">
+        <button class="opt" onclick="answerEng(this, 55, false)"><div class="opt-text"><strong>read</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 55, true)"><div class="opt-text"><strong>reading</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 55, false)"><div class="opt-text"><strong>readed</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 55, false)"><div class="opt-text"><strong>will read</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-55"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(55)">← Назад</button>
+        <button class="btn-next" id="next55" onclick="goNext(55)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-56">
+      <div class="quiz-q-num">Английский язык · 19 из 31</div>
+      <div class="quiz-q">Выбери правильный порядок слов:</div>
+      <div class="options-grid eng-grid" id="opts-teen-56">
+        <button class="opt" onclick="answerEng(this, 56, false)"><div class="opt-text"><strong>I at home was</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 56, true)"><div class="opt-text"><strong>I was at home</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 56, false)"><div class="opt-text"><strong>I were at home</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 56, false)"><div class="opt-text"><strong>I home at were</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-56"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(56)">← Назад</button>
+        <button class="btn-next" id="next56" onclick="goNext(56)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-57">
+      <div class="quiz-q-num">Английский язык · 20 из 31</div>
+      <div class="quiz-q">Дополни предложение: Rosy __________ any brothers or sisters.</div>
+      <div class="options-grid eng-grid" id="opts-teen-57">
+        <button class="opt" onclick="answerEng(this, 57, false)"><div class="opt-text"><strong>haven't got</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 57, false)"><div class="opt-text"><strong>isn't have</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 57, false)"><div class="opt-text"><strong>have</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 57, true)"><div class="opt-text"><strong>hasn't got</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-57"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(57)">← Назад</button>
+        <button class="btn-next" id="next57" onclick="goNext(57)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-58">
+      <div class="quiz-q-num">Английский язык · 21 из 31</div>
+      <div class="quiz-q">Выбери правильный вариант:</div>
+      <div class="options-grid eng-grid" id="opts-teen-58">
+        <button class="opt" onclick="answerEng(this, 58, false)"><div class="opt-text"><strong>We don't have many time</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 58, false)"><div class="opt-text"><strong>We doesn't have much time</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 58, true)"><div class="opt-text"><strong>We don't have much time</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 58, false)"><div class="opt-text"><strong>We has many time</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-58"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(58)">← Назад</button>
+        <button class="btn-next" id="next58" onclick="goNext(58)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-59">
+      <div class="quiz-q-num">Английский язык · 22 из 31</div>
+      <div class="quiz-q">Дополни предложение: I’ll stay at home if it __________ today.</div>
+      <div class="options-grid eng-grid" id="opts-teen-59">
+        <button class="opt" onclick="answerEng(this, 59, false)"><div class="opt-text"><strong>will rain</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 59, false)"><div class="opt-text"><strong>rained</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 59, false)"><div class="opt-text"><strong>rain</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 59, true)"><div class="opt-text"><strong>rains</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-59"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(59)">← Назад</button>
+        <button class="btn-next" id="next59" onclick="goNext(59)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-60">
+      <div class="quiz-q-num">Английский язык · 23 из 31</div>
+      <div class="quiz-q">Выбери правильный вариант:</div>
+      <div class="options-grid eng-grid" id="opts-teen-60">
+        <button class="opt" onclick="answerEng(this, 60, true)"><div class="opt-text"><strong>Were you listening to music when I called yesterday?</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 60, false)"><div class="opt-text"><strong>Did you listen to music when I called yesterday?</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 60, false)"><div class="opt-text"><strong>Have you been listening to music when I called yesterday?</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 60, false)"><div class="opt-text"><strong>Were you listening to music when I was calling yesterday?</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-60"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(60)">← Назад</button>
+        <button class="btn-next" id="next60" onclick="goNext(60)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-61">
+      <div class="quiz-q-num">Английский язык · 24 из 31</div>
+      <div class="quiz-q">Дополни предложение: They have never __________ in the river Nile.</div>
+      <div class="options-grid eng-grid" id="opts-teen-61">
+        <button class="opt" onclick="answerEng(this, 61, false)"><div class="opt-text"><strong>swim</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 61, true)"><div class="opt-text"><strong>swum</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 61, false)"><div class="opt-text"><strong>swimmed</strong></div></button>
+        <button class="opt" onclick="answerEng(this, 61, false)"><div class="opt-text"><strong>swimming</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-61"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(61)">← Назад</button>
+        <button class="btn-next" id="next61" onclick="goNext(61)" disabled>Далее →</button>
+      </div>
+    </div>
+
+        <div class="quiz-slide" id="slide-62">
+      <div class="quiz-q-num">Английский язык · 25 из 27</div>
+      <div class="quiz-q">Посмотри видео и ответь на вопросы</div>
+      <div class="eng-video-wrap">
+        <iframe
+          src="https://www.youtube.com/embed/xeUWObqKLEQ"
+          title="English video"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+      </div>
+      <div class="quiz-q" style="margin-top:18px;">Tip 1</div>
+      <div class="options-grid eng-grid" id="opts-62-1">
+        <button class="opt" onclick="answerEngMulti(this, '62_1', false, 62, 3)"><div class="opt-text"><strong>Make a map</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '62_1', true, 62, 3)"><div class="opt-text"><strong>Plan your journey</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '62_1', false, 62, 3)"><div class="opt-text"><strong>Take your phone</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '62_1', false, 62, 3)"><div class="opt-text"><strong>Plan your free time</strong></div></button>
+      </div>
+      <div class="quiz-q" style="margin-top:18px;">Tip 2</div>
+      <div class="options-grid eng-grid" id="opts-62-2">
+        <button class="opt" onclick="answerEngMulti(this, '62_2', true, 62, 3)"><div class="opt-text"><strong>Check your car</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '62_2', false, 62, 3)"><div class="opt-text"><strong>Read a map</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '62_2', false, 62, 3)"><div class="opt-text"><strong>Check your phone</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '62_2', false, 62, 3)"><div class="opt-text"><strong>Read a book</strong></div></button>
+      </div>
+      <div class="quiz-q" style="margin-top:18px;">Tip 3</div>
+      <div class="options-grid eng-grid" id="opts-62-3">
+        <button class="opt" onclick="answerEngMulti(this, '62_3', false, 62, 3)"><div class="opt-text"><strong>Listen to music</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '62_3', false, 62, 3)"><div class="opt-text"><strong>Listen to the radio</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '62_3', true, 62, 3)"><div class="opt-text"><strong>Listen to traffic information</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '62_3', false, 62, 3)"><div class="opt-text"><strong>Listen to your mother</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-62"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(62)">← Назад</button>
+        <button class="btn-next" id="next62" onclick="goNext(62)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-66">
+      <div class="quiz-q-num">Английский язык · 26 из 27</div>
+      <div class="eng-reading-text">A traditional full English breakfast includes egg, bacon, sausage, beans, mushrooms, tomatoes, and toast, with tea or coffee. However, most people start their working day with a piece of toast or some cereal — some don’t have anything at all.<br><br>Lunch is between midday and 1.30 p.m., and in England people are more likely to have a smaller meal in the middle of the day. For example, a sandwich and a packet of crisps, or a takeaway, which they can eat at their desk. They often work while they eat.<br><br>Dinner is the biggest meal of the day and we have it between 6 and 8 p.m. Today, many families enjoy a traditional dinner on Sundays, but during the rest of the week we like to cook lots of different things, including food from other countries. Indian food is now more popular in England than fish and chips.</div>
+      <div class="quiz-q" style="margin-top:18px;">What is not a traditional English breakfast?</div>
+      <div class="options-grid eng-grid" id="opts-66-1">
+        <button class="opt" onclick="answerEngMulti(this, '66_1', false, 66, 3)"><div class="opt-text"><strong>eggs and bacon</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '66_1', false, 66, 3)"><div class="opt-text"><strong>tea and toast</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '66_1', true, 66, 3)"><div class="opt-text"><strong>juice and cereal</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '66_1', false, 66, 3)"><div class="opt-text"><strong>beans and mushrooms</strong></div></button>
+      </div>
+      <div class="quiz-q" style="margin-top:18px;">Lunch is _____</div>
+      <div class="options-grid eng-grid" id="opts-66-2">
+        <button class="opt" onclick="answerEngMulti(this, '66_2', true, 66, 3)"><div class="opt-text"><strong>between 12 and 1.30 p.m.</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '66_2', false, 66, 3)"><div class="opt-text"><strong>in the evening</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '66_2', false, 66, 3)"><div class="opt-text"><strong>very big</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '66_2', false, 66, 3)"><div class="opt-text"><strong>after 2 o'clock</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '66_2', false, 66, 3)"><div class="opt-text"><strong>at home</strong></div></button>
+      </div>
+      <div class="quiz-q" style="margin-top:18px;">Про ужин (dinner) — выберите верное:</div>
+      <div class="options-grid eng-grid" id="opts-66-3">
+        <button class="opt" onclick="answerEngMulti(this, '66_3', false, 66, 3)"><div class="opt-text"><strong>Dinner is at 5 o'clock</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '66_3', false, 66, 3)"><div class="opt-text"><strong>Traditional dinner is on Saturdays</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '66_3', true, 66, 3)"><div class="opt-text"><strong>Fish and chips is less popular than Indian food</strong></div></button>
+        <button class="opt" onclick="answerEngMulti(this, '66_3', false, 66, 3)"><div class="opt-text"><strong>Dinner is the smallest meal of the day</strong></div></button>
+      </div>
+      <div class="eng-feedback" id="eng-note-66"></div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(66)">← Назад</button>
+        <button class="btn-next" id="next66" onclick="goNext(66)" disabled>Далее →</button>
+      </div>
+    </div>
+
+<div class="quiz-slide" id="slide-69">
+      <div class="quiz-q-num">Интересы</div>
+      <div class="quiz-q">Чем ты любишь заниматься в свободное время?</div>
+      <div class="quiz-q-sub multi-hint">Можно выбрать несколько</div>
+      <div class="options-grid" id="opts-interests">
+        <button class="opt multi" onclick="toggleOpt(this,'opts-interests');syncNext('opts-interests','next69')">
+          <span class="opt-icon">🎮</span>
+          <div class="opt-text"><strong>Видеоигры</strong><span>Roblox, Minecraft, FIFA и др.</span></div>
+        </button>
+        <button class="opt multi" onclick="toggleOpt(this,'opts-interests');syncNext('opts-interests','next69')">
+          <span class="opt-icon">🎨</span>
+          <div class="opt-text"><strong>Творчество</strong><span>Рисую, создаю руками</span></div>
+        </button>
+        <button class="opt multi" onclick="toggleOpt(this,'opts-interests');syncNext('opts-interests','next69')">
+          <span class="opt-icon">🤖</span>
+          <div class="opt-text"><strong>Техника</strong><span>Конструкторы, механика</span></div>
+        </button>
+        <button class="opt multi" onclick="toggleOpt(this,'opts-interests');syncNext('opts-interests','next69')">
+          <span class="opt-icon">📱</span>
+          <div class="opt-text"><strong>Медиа</strong><span>YouTube, TikTok, видео</span></div>
+        </button>
+        <button class="opt multi" onclick="toggleOpt(this,'opts-interests');syncNext('opts-interests','next69')">
+          <span class="opt-icon">🧩</span>
+          <div class="opt-text"><strong>Логика и задачи</strong><span>Шахматы, головоломки</span></div>
+        </button>
+        <button class="opt multi" onclick="toggleOpt(this,'opts-interests');syncNext('opts-interests','next69')">
+          <span class="opt-icon">📚</span>
+          <div class="opt-text"><strong>Читаю и придумываю</strong><span>Книги, истории</span></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(69)">← Назад</button>
+        <button class="btn-next" id="next69" onclick="goNext(69)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-70">
+      <div class="quiz-q-num">Запрос родителя · 1 из 5</div>
+      <div class="quiz-q">Что для вас главная цель занятий?</div>
+      <div class="quiz-q-sub multi-hint">Можно выбрать несколько</div>
+      <div class="options-grid" id="opts-req-reason">
+        <button class="opt multi" onclick="toggleOpt(this,'opts-req-reason');syncNext('opts-req-reason','next70')">
+          <span class="opt-icon">💼</span>
+          <div class="opt-text"><strong>Подготовка к будущей профессии</strong></div>
+        </button>
+        <button class="opt multi" onclick="toggleOpt(this,'opts-req-reason');syncNext('opts-req-reason','next70')">
+          <span class="opt-icon">🚀</span>
+          <div class="opt-text"><strong>Развитие способностей и интереса</strong></div>
+        </button>
+        <button class="opt multi" onclick="toggleOpt(this,'opts-req-reason');syncNext('opts-req-reason','next70')">
+          <span class="opt-icon">📈</span>
+          <div class="opt-text"><strong>Подтянуть знания</strong></div>
+        </button>
+        <button class="opt multi" onclick="toggleOpt(this,'opts-req-reason');syncNext('opts-req-reason','next70')">
+          <span class="opt-icon">🧭</span>
+          <div class="opt-text"><strong>Профориентация — понять, что нравится</strong></div>
+        </button>
+        <button class="opt multi" onclick="toggleOpt(this,'opts-req-reason');syncNext('opts-req-reason','next70')">
+          <span class="opt-icon">🎯</span>
+          <div class="opt-text"><strong>Занять свободное время с пользой</strong></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(70)">← Назад</button>
+        <button class="btn-next" id="next70" onclick="goNext(70)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-71">
+      <div class="quiz-q-num">Запрос родителя · 2 из 5</div>
+      <div class="quiz-q">Что вас сейчас больше всего беспокоит?</div>
+      <div class="quiz-q-sub multi-hint">Можно выбрать несколько</div>
+      <div class="options-grid" id="opts-req-worry">
+        <button class="opt multi" onclick="toggleOpt(this,'opts-req-worry');syncNext('opts-req-worry','next71')">
+          <span class="opt-icon">📋</span>
+          <div class="opt-text"><strong>Нет дисциплины и регулярности</strong></div>
+        </button>
+        <button class="opt multi" onclick="toggleOpt(this,'opts-req-worry');syncNext('opts-req-worry','next71')">
+          <span class="opt-icon">📱</span>
+          <div class="opt-text"><strong>Много времени в гаджетах</strong></div>
+        </button>
+        <button class="opt multi" onclick="toggleOpt(this,'opts-req-worry');syncNext('opts-req-worry','next71')">
+          <span class="opt-icon">😕</span>
+          <div class="opt-text"><strong>Нет интереса к учёбе</strong></div>
+        </button>
+        <button class="opt multi" onclick="toggleOpt(this,'opts-req-worry');syncNext('opts-req-worry','next71')">
+          <span class="opt-icon">🤷</span>
+          <div class="opt-text"><strong>Не знаю, чем хочу заниматься</strong></div>
+        </button>
+        <button class="opt multi" onclick="toggleOpt(this,'opts-req-worry');syncNext('opts-req-worry','next71')">
+          <span class="opt-icon">✅</span>
+          <div class="opt-text"><strong>Особо ничего — всё хорошо</strong></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(71)">← Назад</button>
+        <button class="btn-next" id="next71" onclick="goNext(71)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-72">
+      <div class="quiz-q-num">Запрос родителя · 3 из 5</div>
+      <div class="quiz-q">Есть ли опыт обучения на курсах?</div>
+      <div class="quiz-q-sub multi-hint">Можно выбрать несколько</div>
+      <div class="options-grid" id="opts-req-exp">
+        <button class="opt multi" onclick="toggleOpt(this,'opts-req-exp');syncNext('opts-req-exp','next72')">
+          <span class="opt-icon">❌</span>
+          <div class="opt-text"><strong>Нет, это первый раз</strong></div>
+        </button>
+        <button class="opt multi" onclick="toggleOpt(this,'opts-req-exp');syncNext('opts-req-exp','next72')">
+          <span class="opt-icon">🔁</span>
+          <div class="opt-text"><strong>Пробовали другие курсы</strong></div>
+        </button>
+        <button class="opt multi" onclick="toggleOpt(this,'opts-req-exp');syncNext('opts-req-exp','next72')">
+          <span class="opt-icon">🏫</span>
+          <div class="opt-text"><strong>Сейчас учится где-то ещё</strong></div>
+        </button>
+        <button class="opt multi" onclick="toggleOpt(this,'opts-req-exp');syncNext('opts-req-exp','next72')">
+          <span class="opt-icon">💤</span>
+          <div class="opt-text"><strong>Учился раньше, но бросил</strong></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(72)">← Назад</button>
+        <button class="btn-next" id="next72" onclick="goNext(72)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-73">
+      <div class="quiz-q-num">Запрос родителя · 4 из 5</div>
+      <div class="quiz-q">Какой результат хотите увидеть через 3–6 месяцев?</div>
+      <div class="quiz-q-sub multi-hint">Можно выбрать несколько</div>
+      <div class="options-grid" id="opts-req-want">
+        <button class="opt multi" onclick="toggleOpt(this,'opts-req-want');syncNext('opts-req-want','next73')">
+          <span class="opt-icon">💻</span>
+          <div class="opt-text"><strong>Создал свой проект</strong></div>
+        </button>
+        <button class="opt multi" onclick="toggleOpt(this,'opts-req-want');syncNext('opts-req-want','next73')">
+          <span class="opt-icon">🗣️</span>
+          <div class="opt-text"><strong>Уверенно говорит по-английски</strong></div>
+        </button>
+        <button class="opt multi" onclick="toggleOpt(this,'opts-req-want');syncNext('opts-req-want','next73')">
+          <span class="opt-icon">🤖</span>
+          <div class="opt-text"><strong>Освоил основы программирования и ИИ</strong></div>
+        </button>
+        <button class="opt multi" onclick="toggleOpt(this,'opts-req-want');syncNext('opts-req-want','next73')">
+          <span class="opt-icon">🧭</span>
+          <div class="opt-text"><strong>Понял, в какую сторону развиваться</strong></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(73)">← Назад</button>
+        <button class="btn-next" id="next73" onclick="goNext(73)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-74">
+      <div class="quiz-q-num">Запрос родителя · 5 из 5</div>
+      <div class="quiz-q">Что для вас важнее всего при выборе школы?</div>
+      <div class="quiz-q-sub multi-hint">Можно выбрать несколько</div>
+      <div class="options-grid" id="opts-req-criterion">
+        <button class="opt multi" onclick="toggleOpt(this,'opts-req-criterion');syncNext('opts-req-criterion','next74')">
+          <span class="opt-icon">🎯</span>
+          <div class="opt-text"><strong>Гарантия результата</strong></div>
+        </button>
+        <button class="opt multi" onclick="toggleOpt(this,'opts-req-criterion');syncNext('opts-req-criterion','next74')">
+          <span class="opt-icon">👩‍🏫</span>
+          <div class="opt-text"><strong>Опытные преподаватели</strong></div>
+        </button>
+        <button class="opt multi" onclick="toggleOpt(this,'opts-req-criterion');syncNext('opts-req-criterion','next74')">
+          <span class="opt-icon">🗓️</span>
+          <div class="opt-text"><strong>Удобное расписание</strong></div>
+        </button>
+        <button class="opt multi" onclick="toggleOpt(this,'opts-req-criterion');syncNext('opts-req-criterion','next74')">
+          <span class="opt-icon">💰</span>
+          <div class="opt-text"><strong>Цена</strong></div>
+        </button>
+        <button class="opt multi" onclick="toggleOpt(this,'opts-req-criterion');syncNext('opts-req-criterion','next74')">
+          <span class="opt-icon">📚</span>
+          <div class="opt-text"><strong>Программа обучения</strong></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(74)">← Назад</button>
+        <button class="btn-next" id="next74" onclick="goNext(74)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    
+    
+    <!-- ===== БЛОК ИИ: ДЕТИ 6–11 (slide 200–209) ===== -->
+    <div class="quiz-slide" id="slide-200">
+      <div class="quiz-q-num">ИИ · 1 из 10</div>
+      <div class="quiz-q">Ты уже разговаривал(а) с ИИ-помощником?</div>
+      <div class="quiz-q-sub">Алиса, ChatGPT, голосовой помощник, чат-бот</div>
+      <div class="options-grid" id="opts-aik-1">
+        <button class="opt" onclick="answerScored(this,'opts-aik-1',0,'ai','a1','next200')">
+          <span class="opt-icon">🙂</span><div class="opt-text"><strong>Нет, ни разу</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-aik-1',1,'ai','a1','next200')">
+          <span class="opt-icon">👌</span><div class="opt-text"><strong>Один-два раза</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-aik-1',2,'ai','a1','next200')">
+          <span class="opt-icon">🤩</span><div class="opt-text"><strong>Да, часто</strong></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(200)">← Назад</button>
+        <button class="btn-next" id="next200" onclick="goNext(200)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-201">
+      <div class="quiz-q-num">ИИ · 2 из 10</div>
+      <div class="quiz-q">Ты сам(а) задавал(а) ему вопросы или просьбы?</div>
+      <div class="options-grid" id="opts-aik-2">
+        <button class="opt" onclick="answerScored(this,'opts-aik-2',0,'ai','a2','next201')">
+          <span class="opt-icon">🙅</span><div class="opt-text"><strong>Нет</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-aik-2',1,'ai','a2','next201')">
+          <span class="opt-icon">🧑‍🤝‍🧑</span><div class="opt-text"><strong>Просил(а) взрослого</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-aik-2',2,'ai','a2','next201')">
+          <span class="opt-icon">✅</span><div class="opt-text"><strong>Да, сам(а)</strong></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(201)">← Назад</button>
+        <button class="btn-next" id="next201" onclick="goNext(201)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-202">
+      <div class="quiz-q-num">ИИ · 3 из 10</div>
+      <div class="quiz-q">Умеешь печатать текст, чтобы написать вопрос?</div>
+      <div class="options-grid" id="opts-aik-3">
+        <button class="opt" onclick="answerScored(this,'opts-aik-3',0,'ai','a3','next202')">
+          <span class="opt-icon">🎙️</span><div class="opt-text"><strong>Нет / только говорю голосом</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-aik-3',1,'ai','a3','next202')">
+          <span class="opt-icon">⌨️</span><div class="opt-text"><strong>Медленно печатаю</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-aik-3',2,'ai','a3','next202')">
+          <span class="opt-icon">⚡</span><div class="opt-text"><strong>Да, печатаю легко</strong></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(202)">← Назад</button>
+        <button class="btn-next" id="next202" onclick="goNext(202)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-203">
+      <div class="quiz-q-num">ИИ · 4 из 10</div>
+      <div class="quiz-q">Что такое искусственный интеллект (ИИ)?</div>
+      <div class="options-grid" id="opts-aik-4">
+        <button class="opt" onclick="answerScored(this,'opts-aik-4',0,'ai','a4','next203')">
+          <span class="opt-icon">🤷</span><div class="opt-text"><strong>Не знаю</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-aik-4',1,'ai','a4','next203')">
+          <span class="opt-icon">💡</span><div class="opt-text"><strong>Это умная программа</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-aik-4',2,'ai','a4','next203')">
+          <span class="opt-icon">🧠</span><div class="opt-text"><strong>Программа, которая учится и сама отвечает</strong></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(203)">← Назад</button>
+        <button class="btn-next" id="next203" onclick="goNext(203)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-204">
+      <div class="quiz-q-num">ИИ · 5 из 10</div>
+      <div class="quiz-q">ИИ всегда говорит правду?</div>
+      <div class="options-grid" id="opts-aik-5">
+        <button class="opt" onclick="answerScored(this,'opts-aik-5',0,'ai','a5','next204')">
+          <span class="opt-icon">👍</span><div class="opt-text"><strong>Да, всегда</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-aik-5',0,'ai','a5','next204')">
+          <span class="opt-icon">🤔</span><div class="opt-text"><strong>Не знаю</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-aik-5',2,'ai','a5','next204')">
+          <span class="opt-icon">⚠️</span><div class="opt-text"><strong>Нет, может ошибаться</strong></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(204)">← Назад</button>
+        <button class="btn-next" id="next204" onclick="goNext(204)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-205">
+      <div class="quiz-q-num">ИИ · 6 из 10</div>
+      <div class="quiz-q">Откуда ИИ «знает» ответы?</div>
+      <div class="options-grid" id="opts-aik-6">
+        <button class="opt" onclick="answerScored(this,'opts-aik-6',0,'ai','a6','next205')">
+          <span class="opt-icon">👾</span><div class="opt-text"><strong>Он живой</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-aik-6',0,'ai','a6','next205')">
+          <span class="opt-icon">🤔</span><div class="opt-text"><strong>Не знаю</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-aik-6',2,'ai','a6','next205')">
+          <span class="opt-icon">📚</span><div class="opt-text"><strong>Его научили на множестве примеров</strong></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(205)">← Назад</button>
+        <button class="btn-next" id="next205" onclick="goNext(205)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-206">
+      <div class="quiz-q-num">ИИ · 7 из 10</div>
+      <div class="quiz-q">Хочешь, чтобы ИИ нарисовал кота. Как лучше попросить?</div>
+      <div class="options-grid" id="opts-aik-7">
+        <button class="opt" onclick="answerScored(this,'opts-aik-7',0,'ai','a7','next206')">
+          <span class="opt-icon">🐱</span><div class="opt-text"><strong>«Кот»</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-aik-7',1,'ai','a7','next206')">
+          <span class="opt-icon">✏️</span><div class="opt-text"><strong>«Нарисуй кота»</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-aik-7',2,'ai','a7','next206')">
+          <span class="opt-icon">🎨</span><div class="opt-text"><strong>«Нарисуй рыжего кота в шляпе на крыше»</strong></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(206)">← Назад</button>
+        <button class="btn-next" id="next206" onclick="goNext(206)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-207">
+      <div class="quiz-q-num">ИИ · 8 из 10</div>
+      <div class="quiz-q">ИИ ответил не то, что ты хотел(а). Что сделаешь?</div>
+      <div class="options-grid" id="opts-aik-8">
+        <button class="opt" onclick="answerScored(this,'opts-aik-8',0,'ai','a8','next207')">
+          <span class="opt-icon">😞</span><div class="opt-text"><strong>Расстроюсь и закрою</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-aik-8',1,'ai','a8','next207')">
+          <span class="opt-icon">🧑‍🤝‍🧑</span><div class="opt-text"><strong>Спрошу взрослого</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-aik-8',2,'ai','a8','next207')">
+          <span class="opt-icon">🔁</span><div class="opt-text"><strong>Объясню точнее и попрошу ещё раз</strong></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(207)">← Назад</button>
+        <button class="btn-next" id="next207" onclick="goNext(207)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-208">
+      <div class="quiz-q-num">ИИ · 9 из 10</div>
+      <div class="quiz-q">Что значит «дать ИИ подробное задание»?</div>
+      <div class="options-grid" id="opts-aik-9">
+        <button class="opt" onclick="answerScored(this,'opts-aik-9',0,'ai','a9','next208')">
+          <span class="opt-icon">1️⃣</span><div class="opt-text"><strong>Написать одно слово</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-aik-9',0,'ai','a9','next208')">
+          <span class="opt-icon">🤔</span><div class="opt-text"><strong>Не знаю</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-aik-9',2,'ai','a9','next208')">
+          <span class="opt-icon">📝</span><div class="opt-text"><strong>Описать, что именно и как нужно сделать</strong></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(208)">← Назад</button>
+        <button class="btn-next" id="next208" onclick="goNext(208)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-209">
+      <div class="quiz-q-num">ИИ · 10 из 10</div>
+      <div class="quiz-q">Хочешь научиться командовать ИИ, чтобы он делал, что ты хочешь?</div>
+      <div class="options-grid" id="opts-aik-10">
+        <button class="opt" onclick="answerScored(this,'opts-aik-10',0,'ai','a10','next209')">
+          <span class="opt-icon">😐</span><div class="opt-text"><strong>Не очень</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-aik-10',1,'ai','a10','next209')">
+          <span class="opt-icon">🙂</span><div class="opt-text"><strong>Немного</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-aik-10',2,'ai','a10','next209')">
+          <span class="opt-icon">🚀</span><div class="opt-text"><strong>Да, очень</strong></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(209)">← Назад</button>
+        <button class="btn-next" id="next209" onclick="goNext(209)" disabled>Далее →</button>
+      </div>
+    </div>
+
+
+<!-- ===== БЛОК ИИ: ПОДРОСТКИ 12–18 (slide 220–229) ===== -->
+    <div class="quiz-slide" id="slide-220">
+      <div class="quiz-q-num">ИИ · 1 из 10</div>
+      <div class="quiz-q">Ты уже пользовался(ась) ИИ-инструментами?</div>
+      <div class="quiz-q-sub">ChatGPT, Midjourney, Copilot, Алиса и др.</div>
+      <div class="options-grid" id="opts-ait-1">
+        <button class="opt" onclick="answerScored(this,'opts-ait-1',0,'ai','a1','next220')">
+          <span class="opt-icon">🙂</span><div class="opt-text"><strong>Нет, ни разу</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-ait-1',1,'ai','a1','next220')">
+          <span class="opt-icon">👌</span><div class="opt-text"><strong>Пробовал(а) пару раз</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-ait-1',2,'ai','a1','next220')">
+          <span class="opt-icon">🔥</span><div class="opt-text"><strong>Да, пользуюсь регулярно</strong></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(220)">← Назад</button>
+        <button class="btn-next" id="next220" onclick="goNext(220)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-221">
+      <div class="quiz-q-num">ИИ · 2 из 10</div>
+      <div class="quiz-q">Ты сам(а) формулировал(а) запросы (промпты) к ИИ?</div>
+      <div class="options-grid" id="opts-ait-2">
+        <button class="opt" onclick="answerScored(this,'opts-ait-2',0,'ai','a2','next221')">
+          <span class="opt-icon">🙅</span><div class="opt-text"><strong>Нет</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-ait-2',1,'ai','a2','next221')">
+          <span class="opt-icon">✏️</span><div class="opt-text"><strong>Иногда, но простые</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-ait-2',2,'ai','a2','next221')">
+          <span class="opt-icon">🎯</span><div class="opt-text"><strong>Да, составляю подробные промпты</strong></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(221)">← Назад</button>
+        <button class="btn-next" id="next221" onclick="goNext(221)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-222">
+      <div class="quiz-q-num">ИИ · 3 из 10</div>
+      <div class="quiz-q">Умеешь свободно печатать текст?</div>
+      <div class="options-grid" id="opts-ait-3">
+        <button class="opt" onclick="answerScored(this,'opts-ait-3',0,'ai','a3','next222')">
+          <span class="opt-icon">🐢</span><div class="opt-text"><strong>Нет / с трудом</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-ait-3',1,'ai','a3','next222')">
+          <span class="opt-icon">⌨️</span><div class="opt-text"><strong>Медленно, но получается</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-ait-3',2,'ai','a3','next222')">
+          <span class="opt-icon">⚡</span><div class="opt-text"><strong>Да, печатаю быстро</strong></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(222)">← Назад</button>
+        <button class="btn-next" id="next222" onclick="goNext(222)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-223">
+      <div class="quiz-q-num">ИИ · 4 из 10</div>
+      <div class="quiz-q">Что такое искусственный интеллект?</div>
+      <div class="options-grid" id="opts-ait-4">
+        <button class="opt" onclick="answerScored(this,'opts-ait-4',0,'ai','a4','next223')">
+          <span class="opt-icon">🤷</span><div class="opt-text"><strong>Не знаю</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-ait-4',1,'ai','a4','next223')">
+          <span class="opt-icon">💡</span><div class="opt-text"><strong>Умная программа</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-ait-4',2,'ai','a4','next223')">
+          <span class="opt-icon">🧠</span><div class="opt-text"><strong>Система, обученная на данных, распознаёт паттерны и генерирует ответы</strong></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(223)">← Назад</button>
+        <button class="btn-next" id="next223" onclick="goNext(223)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-224">
+      <div class="quiz-q-num">ИИ · 5 из 10</div>
+      <div class="quiz-q">ИИ всегда даёт правильные ответы?</div>
+      <div class="options-grid" id="opts-ait-5">
+        <button class="opt" onclick="answerScored(this,'opts-ait-5',0,'ai','a5','next224')">
+          <span class="opt-icon">👍</span><div class="opt-text"><strong>Да</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-ait-5',0,'ai','a5','next224')">
+          <span class="opt-icon">🤔</span><div class="opt-text"><strong>Не знаю</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-ait-5',2,'ai','a5','next224')">
+          <span class="opt-icon">⚠️</span><div class="opt-text"><strong>Нет — ИИ может «галлюцинировать» (выдумывать факты)</strong></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(224)">← Назад</button>
+        <button class="btn-next" id="next224" onclick="goNext(224)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-225">
+      <div class="quiz-q-num">ИИ · 6 из 10</div>
+      <div class="quiz-q">Что такое нейросеть?</div>
+      <div class="options-grid" id="opts-ait-6">
+        <button class="opt" onclick="answerScored(this,'opts-ait-6',0,'ai','a6','next225')">
+          <span class="opt-icon">🤷</span><div class="opt-text"><strong>Не знаю</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-ait-6',1,'ai','a6','next225')">
+          <span class="opt-icon">🧩</span><div class="opt-text"><strong>Что-то связанное с мозгом компьютера</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-ait-6',2,'ai','a6','next225')">
+          <span class="opt-icon">🕸️</span><div class="opt-text"><strong>Математическая модель, вдохновлённая работой мозга, обучаемая на данных</strong></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(225)">← Назад</button>
+        <button class="btn-next" id="next225" onclick="goNext(225)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-226">
+      <div class="quiz-q-num">ИИ · 7 из 10</div>
+      <div class="quiz-q">Какие задачи может решать ИИ? (выбери лучший ответ)</div>
+      <div class="options-grid" id="opts-ait-7">
+        <button class="opt" onclick="answerScored(this,'opts-ait-7',0,'ai','a7','next226')">
+          <span class="opt-icon">❓</span><div class="opt-text"><strong>Только отвечать на вопросы</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-ait-7',1,'ai','a7','next226')">
+          <span class="opt-icon">🖼️</span><div class="opt-text"><strong>Текст, картинки, код</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-ait-7',2,'ai','a7','next226')">
+          <span class="opt-icon">⚙️</span><div class="opt-text"><strong>Генерация текста/картинок/кода, анализ данных, автоматизация, создание продуктов</strong></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(226)">← Назад</button>
+        <button class="btn-next" id="next226" onclick="goNext(226)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-227">
+      <div class="quiz-q-num">ИИ · 8 из 10</div>
+      <div class="quiz-q">Хочешь, чтобы ИИ написал пост для соцсети. Как лучше попросить?</div>
+      <div class="options-grid" id="opts-ait-8">
+        <button class="opt" onclick="answerScored(this,'opts-ait-8',0,'ai','a8','next227')">
+          <span class="opt-icon">📄</span><div class="opt-text"><strong>«Напиши пост»</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-ait-8',1,'ai','a8','next227')">
+          <span class="opt-icon">📝</span><div class="opt-text"><strong>«Напиши пост про технологии»</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-ait-8',2,'ai','a8','next227')">
+          <span class="opt-icon">🎯</span><div class="opt-text"><strong>Подробный промпт: платформа, объём, тема, тон, аудитория</strong></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(227)">← Назад</button>
+        <button class="btn-next" id="next227" onclick="goNext(227)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-228">
+      <div class="quiz-q-num">ИИ · 9 из 10</div>
+      <div class="quiz-q">ИИ дал неточный или слабый ответ. Твои действия?</div>
+      <div class="options-grid" id="opts-ait-9">
+        <button class="opt" onclick="answerScored(this,'opts-ait-9',0,'ai','a9','next228')">
+          <span class="opt-icon">🚪</span><div class="opt-text"><strong>Закрою и сделаю сам(а)</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-ait-9',1,'ai','a9','next228')">
+          <span class="opt-icon">🔄</span><div class="opt-text"><strong>Спрошу по-другому</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-ait-9',2,'ai','a9','next228')">
+          <span class="opt-icon">🛠️</span><div class="opt-text"><strong>Уточню промпт: добавлю контекст, формат, примеры, ограничения</strong></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(228)">← Назад</button>
+        <button class="btn-next" id="next228" onclick="goNext(228)" disabled>Далее →</button>
+      </div>
+    </div>
+
+    <div class="quiz-slide" id="slide-229">
+      <div class="quiz-q-num">ИИ · 10 из 10</div>
+      <div class="quiz-q">Что такое «роль» в промпте (например, «Ты — маркетолог»)?</div>
+      <div class="options-grid" id="opts-ait-10">
+        <button class="opt" onclick="answerScored(this,'opts-ait-10',0,'ai','a10','next229')">
+          <span class="opt-icon">🤷</span><div class="opt-text"><strong>Не знаю</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-ait-10',1,'ai','a10','next229')">
+          <span class="opt-icon">👂</span><div class="opt-text"><strong>Слышал(а)</strong></div>
+        </button>
+        <button class="opt" onclick="answerScored(this,'opts-ait-10',2,'ai','a10','next229')">
+          <span class="opt-icon">🎭</span><div class="opt-text"><strong>Инструкция ИИ вести себя как специалист определённого профиля</strong></div>
+        </button>
+      </div>
+      <div class="nav-row">
+        <button class="btn-back" onclick="goBack(229)">← Назад</button>
+        <button class="btn-next" id="next229" onclick="goNext(229)" disabled>Далее →</button>
+      </div>
+    </div>
+
+
+<!-- ===== БЛОК ПРОГРАММИРОВАНИЕ: ДЕТИ 6–11 (slide 240–248) ===== -->
+    <div class="quiz-slide" id="slide-37">
+      <div class="quiz-q-num">Последний шаг</div>
+      <div class="quiz-q">Куда отправить результаты диагностики?</div>
+      <div class="quiz-q-sub">Пришлём PDF с уровнем английского и ИИ-диагностикой в течение минуты</div>
+      <input class="input-field" id="parentEmail" type="email" placeholder="Email"
+        oninput="checkContact()" />
+      <input class="input-field" id="notes" type="text" placeholder="Дополнительные пожелания (необязательно)" />
+      <div class="error-msg" id="errorMsg">Пожалуйста, укажите email</div>
+      <div class="nav-row" style="margin-top:8px;">
+        <button class="btn-back" onclick="goBack(37)">← Назад</button>
+        <button class="btn-next" id="nextSubmit" onclick="submitQuiz()" disabled>Получить результаты →</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="sending-screen" id="sendingScreen">
+  <div class="sending-ring"></div>
+  <h2>Формируем диагностику...</h2>
+  <p>Анализируем ответы и готовим<br>персональный отчёт для вашего ребёнка</p>
+</div>
+
+<div class="success-screen" id="successScreen">
+  <div class="success-icon">✓</div>
+  <h2>Результаты отправлены!</h2>
+  <p>Диагностика уже летит на <strong id="successEmail"></strong>.<br>Проверьте почту — обычно приходит за 1–2 минуты.<br><span style="color:#94a3b8;font-size:14px;">Если письма нет во «Входящих» — проверьте папку «Спам».</span></p>
+  <button class="btn-restart" onclick="restart()">← Пройти ещё раз</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js"></script>
+<script src="quiz.js"></script>
+</body>
+</html>
